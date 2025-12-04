@@ -65,8 +65,25 @@ const makeOptions= (method,addToken,body) =>{
   return opts;
 }
 
+function getUserNameAndRoles() {
+        const token = getToken()
+        if (token != null) {
+            const payloadBase64 = getToken().split('.')[1]
+            const decodedClaims = JSON.parse(window.atob(payloadBase64))
+            const roles = decodedClaims.roles
+            const username = decodedClaims.username;
+            return [username, roles]
+        } else return ""
+    }
+
+    const hasUserAccess = (neededRole, loggedIn) => {
+        const roles = getUserNameAndRoles()[1].split(',')
+        return loggedIn && roles.includes(neededRole)
+    }
 
 const facade = {
+    getUserNameAndRoles,
+    hasUserAccess,
     makeOptions,
     //setToken,
     //getToken,
